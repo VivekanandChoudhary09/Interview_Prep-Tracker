@@ -4,6 +4,31 @@ import type { SystemDesign, EntryStatus } from '../types';
 import { Plus, Edit, Trash2, FileText, Search, Image as ImageIcon } from 'lucide-react';
 import ExcalidrawWrapper from '../components/ExcalidrawWrapper';
 
+const DEMO_DESIGNS: SystemDesign[] = [
+  {
+    id: 'demo-sd-1',
+    title: 'Design WhatsApp (1-on-1 & Group Chat)',
+    functional_requirements: '• 1-on-1 bidirectional real-time messaging.\n• Delivery and read receipts (Sent, Delivered, Read).\n• Media sharing (images/videos up to 16MB) via Object Storage & CDN.\n• Push notifications for background/offline mobile devices.',
+    non_functional_requirements: '• Real-time delivery latency < 100ms globally.\n• High Availability: 99.999% uptime with multi-region failover.\n• End-to-End Encryption (E2EE) with Signal Protocol.\n• Massive Scale: 2 Billion Daily Active Users, 100B messages/day.',
+    excalidraw_data: null,
+    status: 'in_progress',
+    user_id: 'demo-user',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: 'demo-sd-2',
+    title: 'Design Distributed Rate Limiter',
+    functional_requirements: '• Limit incoming client requests based on User ID or IP address.\n• Return HTTP 429 Too Many Requests when quota exceeded.\n• Configurable tiered limits (e.g. 100 requests per minute).',
+    non_functional_requirements: '• Ultra-low latency overhead (< 2ms per check).\n• Resilient against race conditions and network partitions.\n• Redis Sliding Window Counter / Token Bucket algorithm.',
+    excalidraw_data: null,
+    status: 'completed',
+    user_id: 'demo-user',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+];
+
 export default function SystemDesignView() {
   const [designs, setDesigns] = useState<SystemDesign[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -27,12 +52,15 @@ export default function SystemDesignView() {
         .select('*')
         .order('created_at', { ascending: true });
       if (error) throw error;
-      setDesigns(data || []);
-      if (data && data.length > 0 && !activeId) {
-        setActiveId(data[0].id);
+      const activeList = data && data.length > 0 ? data : DEMO_DESIGNS;
+      setDesigns(activeList);
+      if (activeList.length > 0 && !activeId) {
+        setActiveId(activeList[0].id);
       }
     } catch (err) {
-      console.error('Error fetching system designs:', err);
+      console.warn('Database offline, using demo System Design templates:', err);
+      setDesigns(DEMO_DESIGNS);
+      if (!activeId) setActiveId(DEMO_DESIGNS[0].id);
     } finally {
       setLoading(false);
     }

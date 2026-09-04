@@ -12,6 +12,33 @@ interface SubmoduleViewProps {
   modules: Module[];
 }
 
+const DEMO_QNAS: Qna[] = [
+  {
+    id: 'demo-qna-1',
+    submodule_id: 'demo-sub-1',
+    question: 'What is the difference between synchronized block and ReentrantLock in Java?',
+    answer: 'synchronized is built into the JVM language specification with automatic monitor lock acquisition and release on scope exit.\n\nReentrantLock is an explicit locking class from java.util.concurrent.locks offering fairness parameters, interruptible locking, timed tryLock(), and multiple Condition objects.',
+    my_explanation: 'Use synchronized as the default because it cannot leak locks. Upgrade to ReentrantLock when timeout fallback (e.g. tryLock with timeout) or fair queuing is required under high contention.',
+    excalidraw_data: null,
+    status: 'completed',
+    user_id: 'demo-user',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: 'demo-qna-2',
+    submodule_id: 'demo-sub-1',
+    question: 'How does ThreadPoolExecutor handle tasks when queue capacity is reached?',
+    answer: 'When both the core pool and the work queue are full, it creates additional threads up to maxPoolSize. If maxPoolSize is also saturated, it invokes the configured RejectedExecutionHandler (AbortPolicy, CallerRunsPolicy, DiscardPolicy, or DiscardOldestPolicy).',
+    my_explanation: 'Core threads first -> then queue -> then max threads -> then rejection handler. In production, CallerRunsPolicy prevents losing critical data by slowing the producer thread.',
+    excalidraw_data: null,
+    status: 'in_progress',
+    user_id: 'demo-user',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+];
+
 export default function SubmoduleView({
   submoduleId,
   submodules,
@@ -42,9 +69,10 @@ export default function SubmoduleView({
         .eq('submodule_id', submoduleId)
         .order('created_at', { ascending: true });
       if (error) throw error;
-      setQnas(data || []);
+      setQnas(data && data.length > 0 ? data : DEMO_QNAS);
     } catch (err) {
-      console.error('Error fetching Q&As:', err);
+      console.warn('Database offline, using demo Q&A items:', err);
+      setQnas(DEMO_QNAS);
     } finally {
       setLoading(false);
     }

@@ -52,7 +52,16 @@ function App() {
   }
 
   if (!session) {
-    return <AuthView onAuthSuccess={() => {}} />;
+    return (
+      <AuthView
+        onAuthSuccess={() => {}}
+        onDemoMode={() =>
+          setSession({
+            user: { id: 'demo-user', email: 'demo@prep-tracker.dev' },
+          })
+        }
+      />
+    );
   }
 
   // Render current view

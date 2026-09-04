@@ -3,6 +3,31 @@ import { supabase } from '../lib/supabase';
 import type { SqlPractice, EntryStatus } from '../types';
 import { Plus, Edit, Trash2, Database, Search } from 'lucide-react';
 
+const DEMO_SQL: SqlPractice[] = [
+  {
+    id: 'demo-sql-1',
+    question: 'Find the Second Highest Salary from the Employee table. If absent, return null.',
+    expected_answer: 'SELECT (\n  SELECT DISTINCT salary \n  FROM Employee \n  ORDER BY salary DESC \n  LIMIT 1 OFFSET 1\n) AS SecondHighestSalary;',
+    my_query: 'WITH Ranked AS (\n  SELECT salary, DENSE_RANK() OVER(ORDER BY salary DESC) as rnk \n  FROM Employee\n)\nSELECT MAX(salary) FROM Ranked WHERE rnk = 2;',
+    notes: 'DENSE_RANK() handles duplicate top salaries properly. Subquery wrapped in SELECT handles the null edge case when fewer than 2 distinct salaries exist.',
+    status: 'completed',
+    user_id: 'demo-user',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: 'demo-sql-2',
+    question: 'Consecutive Numbers: Find all numbers that appear at least three times consecutively in the Logs table.',
+    expected_answer: 'SELECT DISTINCT l1.num AS ConsecutiveNums\nFROM Logs l1\nJOIN Logs l2 ON l1.id = l2.id - 1\nJOIN Logs l3 ON l1.id = l3.id - 2\nWHERE l1.num = l2.num AND l2.num = l3.num;',
+    my_query: 'SELECT DISTINCT num AS ConsecutiveNums\nFROM (\n  SELECT num, \n  LAG(num, 1) OVER(ORDER BY id) as prev,\n  LEAD(num, 1) OVER(ORDER BY id) as next\n  FROM Logs\n) t\nWHERE num = prev AND num = next;',
+    notes: 'Can be solved either using 3-way self join on consecutive IDs or window functions LEAD() and LAG().',
+    status: 'in_progress',
+    user_id: 'demo-user',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+];
+
 export default function SqlPracticeView() {
   const [entries, setEntries] = useState<SqlPractice[]>([]);
   const [loading, setLoading] = useState(false);
@@ -26,9 +51,10 @@ export default function SqlPracticeView() {
         .select('*')
         .order('created_at', { ascending: true });
       if (error) throw error;
-      setEntries(data || []);
+      setEntries(data && data.length > 0 ? data : DEMO_SQL);
     } catch (err) {
-      console.error('Error fetching SQL entries:', err);
+      console.warn('Database offline, using demo SQL exercises:', err);
+      setEntries(DEMO_SQL);
     } finally {
       setLoading(false);
     }

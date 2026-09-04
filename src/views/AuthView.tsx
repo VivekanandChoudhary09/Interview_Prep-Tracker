@@ -4,9 +4,10 @@ import { KeyRound, Mail, Loader2, Sparkles } from 'lucide-react';
 
 interface AuthViewProps {
   onAuthSuccess: () => void;
+  onDemoMode?: () => void;
 }
 
-export default function AuthView({ onAuthSuccess }: AuthViewProps) {
+export default function AuthView({ onAuthSuccess, onDemoMode }: AuthViewProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
@@ -150,6 +151,19 @@ export default function AuthView({ onAuthSuccess }: AuthViewProps) {
                 : "Don't have an account? Sign Up"}
             </button>
           </div>
+
+          {onDemoMode && (
+            <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700 text-center">
+              <button
+                type="button"
+                onClick={onDemoMode}
+                className="w-full bg-slate-100 hover:bg-slate-200 hover:cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-650 text-slate-800 dark:text-white text-xs font-semibold py-2.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 shadow-sm"
+              >
+                <span>⚡</span>
+                <span>Instant Demo Preview (Explore Full UI Without Login)</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
